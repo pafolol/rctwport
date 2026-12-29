@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Deterministic>true</Deterministic>
+    <BepInExCore Condition="'$(BepInExCore)' == ''">$(MSBuildThisFileDirectory)../.local/runtime/bepinex-sdk/BepInEx/core</BepInExCore>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(BepInExCore)/BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony20" HintPath="$(BepInExCore)/0Harmony20.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(GameManaged)/UnityEngine.dll" Private="false" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Regression'">
+    <DefineConstants>$(DefineConstants);RCTW_REGRESSION</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'ParkRepro'">
+    <DefineConstants>$(DefineConstants);RCTW_PARK_REPRO</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Regression' Or '$(Configuration)' == 'ParkRepro'">
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="CarbonCore.Utils" HintPath="$(GameManaged)/CarbonCore.Utils.dll" Private="false" />
+    <Reference Include="CarbonCore.Unity.Utils" HintPath="$(GameManaged)/CarbonCore.Unity.Utils.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Regression'">
+    <Compile Include="../tests/UnityRegression/SaveWorkerRegression.cs" Link="SaveWorkerRegression.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'ParkRepro'">
+    <Compile Include="../tests/UnityRegression/ParkLoadReproduction.cs" Link="ParkLoadReproduction.cs" />
+  </ItemGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(GameManaged)/UnityEngine.dll')" Text="Pass -p:GameManaged pointing to this game's Managed directory." />
+    <Error Condition="!Exists('$(BepInExCore)/BepInEx.dll')" Text="Extract the pinned BepInEx package before building." />
+  </Target>
+</Project>
